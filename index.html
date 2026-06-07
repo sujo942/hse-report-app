@@ -9,9 +9,9 @@
 <title>HSE Report App v2.6</title>
 
 <!-- Firebase loads async — app shows immediately regardless -->
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" async></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" async></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js" async></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 
 <style>
 /* ── RESET ── */
@@ -1262,17 +1262,23 @@ const firebaseConfig = {
   appId:             "1:924724594647:web:7693ec4ed9619b10cded92"
 };
 
-// ─── LOCAL MODE (no Firebase) ────────────────────────────
+// ─── FIREBASE INIT ───────────────────────────────────────
 let localMode = false;
 let auth = null, db = null;
-try {
-  firebase.initializeApp(firebaseConfig);
-  auth = firebase.auth();
-  db   = firebase.firestore();
-} catch(e) {
-  console.warn('Firebase init failed — local mode only');
-  localMode = true;
+function _initFirebase() {
+  try {
+    if (typeof firebase === 'undefined') { localMode = true; console.warn('Firebase SDK not loaded'); return; }
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db   = firebase.firestore();
+    localMode = false;
+    console.log('Firebase connected ✅ project:', firebaseConfig.projectId);
+  } catch(e) {
+    console.warn('Firebase init failed:', e.message);
+    localMode = true;
+  }
 }
+_initFirebase();
 
 // ─── LOCAL STORAGE HELPERS ───────────────────────────────
 function lsGet(key, def) { try { const v=localStorage.getItem(key); return v?JSON.parse(v):def; } catch(e){return def;} }
